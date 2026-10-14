@@ -1,0 +1,81 @@
+# Fontes de dados da Fase 1. Tudo aqui foi conferido no arquivo baixado,
+# não só na página do dataset. Caminhos relativos à raiz do repo.
+
+zerowaste:
+  status: core
+  domain: esteira real, usina de triagem de reciclaveis (MRF, papel)
+  url: https://doi.org/10.5281/zenodo.6412647   # o DOI do paper (4899926) é conceitual
+  download: https://zenodo.org/api/records/6412647/files/zerowaste-f-final.zip/content
+  archive: data/raw/zerowaste/zerowaste-f-final.zip
+  md5: e26e31a58080bca6782dca0e56074c5d          # conferido em 2026-10-10
+  root: data/raw/zerowaste/splits_final_deblurred
+  license: CC-BY-4.0
+  format: coco                                   # <split>/labels.json + <split>/data/*.PNG
+  # ARMADILHA: <split>/sem_seg/ tem nomes de arquivo IDÊNTICOS a <split>/data/,
+  # mas são mapas de rótulo. Ler imagens só de data/.
+  splits: {train: train, val: val, test: test}   # oficiais, separados por vídeo
+  images: {train: 3002, val: 572, test: 929}
+  classes: [rigid_plastic, cardboard, metal, soft_plastic]
+  notes: anotação esparsa (nem todo objeto visível é rotulado); test tem 5077 instâncias
+
+sortwaste:
+  status: core
+  domain: esteira real, usina de tratamento mecânico-biológico (TMB), RSU misturado
+  url: https://sortwaste.di.ubi.pt
+  download: https://sortwaste.di.ubi.pt/datasets/dataset.zip
+  archive: data/raw/sortwaste/dataset.zip
+  md5: ff65b51780e11fe232653992d8ef281d          # calculado no download (2026-10-13), o site não publica
+  root: data/raw/sortwaste/dataset/splited_all_dataset   # versão COCO; a YOLO do zip só tem imagens do test
+  repo: https://github.com/sarainacio/SortWaste     # só README e figuras
+  paper: https://arxiv.org/abs/2601.02299            # paper CC-BY-4.0
+  license: NAO DECLARADA                             # pedido aos autores feito pela equipe
+  # Em 2026-10-10 o host ficou fora (DNSSEC expirado, depois 503). Voltou em 2026-10-13.
+  format: coco                                   # <split>/annotations/<split>_coco.json + <split>/images/*.png
+  splits: {train: train, val: val, test: test}
+  images: {train: 3705, val: 780, test: 776}
+  boxes: {train: 61842, val: 13065, test: 12618} # ~16.6 por imagem, denso
+  classes: [pet, pead, mixed_plastic_soft, ecal, metal, cardboard, mixed_plastic_rigid, pet_oleo]
+  notes: >
+    Só DOIS vídeos (0008 e 0019), frames consecutivos. O split é em blocos de ~195 frames com
+    5 frames de intervalo, então só as bordas dos blocos são quase-duplicatas. Cada objeto aparece
+    em ~16 frames (track_id): 87.525 caixas = 5.511 objetos físicos únicos. Classes raras em objetos
+    únicos: metal 94, cardboard 135, pet_oleo 67.
+
+warp:
+  status: ablation
+  domain: esteira real, usina de reciclagem
+  url: https://www.kaggle.com/datasets/parohod/warp-waste-recycling-plant-dataset
+  download: https://www.kaggle.com/api/v1/datasets/download/parohod/warp-waste-recycling-plant-dataset
+  archive: data/raw/warp/warp.zip
+  md5: b99e2f2ca8ac75685b3a45aae42193f4          # calculado no download, o Kaggle não publica
+  root: data/raw/warp/Warp-D                     # só a parte de detecção é extraída
+  license: CC0-1.0
+  format: yolo                                   # <split>/images/*.jpg + <split>/labels/*.txt, classes.txt
+  splits: {train: train, test: test}             # sem val oficial
+  images: {train: 2452, test: 522}
+  boxes: {train: 8823, test: 1551}               # ~3.6 por imagem, esparso
+  classes_file: data/raw/warp/Warp-D/classes.txt # 28 classes: garrafas, detergentes, galões, latas,
+                                                 # caixas de leite/suco, vidro
+  notes: >
+    Sem plástico mole e sem papelão ondulado (os dois "cardboard" são caixas de leite/suco).
+    Train e test vêm dos mesmos dias de gravação (ex.: 25-Mar nos dois), então pode haver
+    quase-duplicatas entre os splits.
+
+taco:
+  status: ablation
+  domain: lixo no ambiente (ruas, praias), fotos do Flickr, não é esteira
+  url: https://doi.org/10.5281/zenodo.3587843
+  download: https://zenodo.org/api/records/3587843/files/TACO.zip/content
+  archive: data/raw/taco/TACO.zip
+  md5: e9149407d883e21a8d224feef8210920          # conferido em 2026-10-10
+  root: data/raw/taco/TACO/data                  # só data/ é extraído (o zip traz .git e código)
+  license: CC-BY-4.0                             # do registro no Zenodo; o campo licenses do json é vazio
+  format: coco                                   # annotations.json + batch_*/*.jpg|JPG
+  splits: nenhum oficial, dividir com seed fixa
+  max_side: 1920                                 # build regrava as fotos já rotacionadas (EXIF) e reduzidas
+  images: 1500
+  boxes: 4784                                    # ~3.2 por imagem
+  classes: 60 (28 supercategorias)               # inclui cigarro (667), "Unlabeled litter" (517), vidro
+  notes: >
+    Fotos grandes (largura de 842 a 6000 px, mediana 2448). Conferir orientação EXIF
+    nos overlays: o TACO tem histórico de caixas desalinhadas em fotos rotacionadas.

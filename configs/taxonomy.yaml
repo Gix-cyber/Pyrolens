@@ -1,0 +1,133 @@
+# Taxonomia unificada da Fase 1. Orgânico (e tudo que não é contaminante-alvo) é fundo.
+#
+# Cada classe de cada fonte PRECISA aparecer em `map`. Uma classe ausente faz o build
+# falhar de propósito: nada cai em fundo sem uma decisão escrita aqui.
+#
+# Valores possíveis em `map`:
+#   <classe alvo>  o objeto vira essa classe
+#   background     o objeto some, a imagem fica (o modelo aprende que aquilo é fundo)
+#   drop_image     a imagem inteira sai do dataset (material ambíguo: rotular como fundo
+#                  ensinaria o modelo a ignorar um possível contaminante)
+
+mode: multiclass            # multiclass | binary
+binary_name: contaminant    # em modo binary, toda classe alvo vira esta
+classes: [paper_cardboard, rigid_plastic, soft_plastic, metal]
+
+sources:
+  zerowaste:
+    map:
+      cardboard: paper_cardboard
+      rigid_plastic: rigid_plastic
+      soft_plastic: soft_plastic
+      metal: metal
+
+  sortwaste:                # nomes do COCO real, diferentes do README
+    map:
+      cardboard: paper_cardboard
+      ecal: paper_cardboard              # embalagem longa vida (leite, suco)
+      pet: rigid_plastic
+      pead: rigid_plastic                # PEAD = HDPE
+      pet_oleo: rigid_plastic
+      mixed_plastic_rigid: rigid_plastic
+      mixed_plastic_soft: soft_plastic
+      metal: metal
+
+  warp:                     # sem plástico mole e sem papelão ondulado
+    map:
+      bottle-blue: rigid_plastic
+      bottle-green: rigid_plastic
+      bottle-dark: rigid_plastic
+      bottle-milk: rigid_plastic
+      bottle-transp: rigid_plastic
+      bottle-multicolor: rigid_plastic
+      bottle-yogurt: rigid_plastic
+      bottle-oil: rigid_plastic
+      bottle-blue-full: rigid_plastic
+      bottle-transp-full: rigid_plastic
+      bottle-dark-full: rigid_plastic
+      bottle-green-full: rigid_plastic
+      bottle-multicolorv-full: rigid_plastic
+      bottle-milk-full: rigid_plastic
+      bottle-oil-full: rigid_plastic
+      bottle-blue5l: rigid_plastic
+      bottle-blue5l-full: rigid_plastic
+      detergent-color: rigid_plastic
+      detergent-transparent: rigid_plastic
+      detergent-white: rigid_plastic
+      canister: rigid_plastic
+      detergent-box: paper_cardboard      # caixa de sabão em pó
+      juice-cardboard: paper_cardboard    # longa vida, igual ao ECAL do SortWaste
+      milk-cardboard: paper_cardboard
+      cans: metal
+      glass-transp: background            # vidro está fora da taxonomia
+      glass-dark: background
+      glass-green: background
+
+  taco:
+    map:
+      # papel e papelão
+      Toilet tube: paper_cardboard
+      Other carton: paper_cardboard
+      Egg carton: paper_cardboard
+      Drink carton: paper_cardboard
+      Corrugated carton: paper_cardboard
+      Meal carton: paper_cardboard
+      Pizza box: paper_cardboard
+      Paper cup: paper_cardboard
+      Magazine paper: paper_cardboard
+      Wrapping paper: paper_cardboard
+      Normal paper: paper_cardboard
+      Paper bag: paper_cardboard
+      Plastified paper bag: paper_cardboard
+      Paper straw: paper_cardboard
+      Tissues: background                 # lenço sujo costuma ir junto com o orgânico
+      # plástico rígido (inclui isopor)
+      Other plastic bottle: rigid_plastic
+      Clear plastic bottle: rigid_plastic
+      Plastic bottle cap: rigid_plastic
+      Disposable plastic cup: rigid_plastic
+      Other plastic cup: rigid_plastic
+      Foam cup: rigid_plastic
+      Plastic lid: rigid_plastic
+      Spread tub: rigid_plastic
+      Tupperware: rigid_plastic
+      Disposable food container: rigid_plastic
+      Foam food container: rigid_plastic
+      Other plastic container: rigid_plastic
+      Plastic utensils: rigid_plastic
+      Plastic straw: rigid_plastic
+      Squeezable tube: rigid_plastic
+      Styrofoam piece: rigid_plastic
+      Carded blister pack: rigid_plastic
+      # plástico mole
+      Plastic film: soft_plastic
+      Six pack rings: soft_plastic
+      Garbage bag: soft_plastic
+      Other plastic wrapper: soft_plastic
+      Single-use carrier bag: soft_plastic
+      Polypropylene bag: soft_plastic
+      Crisp packet: soft_plastic
+      Plastic glooves: soft_plastic
+      # metal
+      Aluminium foil: metal
+      Aluminium blister pack: metal
+      Metal bottle cap: metal
+      Food Can: metal
+      Aerosol: metal
+      Drink can: metal
+      Metal lid: metal
+      Pop tab: metal
+      Scrap metal: metal
+      # fora da taxonomia
+      Glass bottle: background
+      Broken glass: background
+      Glass cup: background
+      Glass jar: background
+      Food waste: background
+      Cigarette: background
+      Battery: background
+      Shoe: background
+      Rope & strings: background
+      # ambíguos: podem ser qualquer classe alvo
+      Other plastic: drop_image           # rígido ou mole, não dá para saber
+      Unlabeled litter: drop_image
